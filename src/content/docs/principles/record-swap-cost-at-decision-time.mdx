@@ -1,0 +1,27 @@
+---
+title: Record swap cost at decision time
+description: Every decision that takes on a model dependency writes down what replacing it would cost, when the decision is made.
+sidebar:
+  order: 5
+---
+
+## Statement
+
+When a team adopts a model, an embedding model, a provider API or a tool schema, the decision record states the cost of replacing it later: what would change, how long it would take, and what would have to be re-run. The estimate is written at decision time, not reconstructed when the swap is forced.
+
+## Rationale
+
+An architecture decision record captures one decision with its context and consequences,[^adr-origin] and MADR gives it a standard section layout of options and outcome.[^madr] Neither asks for the cost of undoing the decision, which is the number that matters most for a dependency with a vendor-set lifetime. Writing it down early makes it comparable across the rejected options, and gives the next swap a baseline to check the estimate against. The [ADR template](/adrs/) adds a required `swap_cost` block for this.
+
+## Violation test
+
+**Does any accepted decision that adds a model or provider dependency lack a filled swap cost?**
+
+Yes means the principle is violated.
+
+## Layer it protects
+
+The human process layer of [Layers of an AI system](/framework/layers/), which owns the decisions about every other layer.
+
+[^adr-origin]: "Documenting Architecture Decisions", Cognitect blog, https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions, accessed 2026-12-03
+[^madr]: MADR, Markdown Architectural Decision Records, https://adr.github.io/madr/, accessed 2026-12-03

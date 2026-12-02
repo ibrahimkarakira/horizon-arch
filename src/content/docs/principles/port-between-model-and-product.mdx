@@ -1,0 +1,27 @@
+---
+title: Put a port between model and product
+description: Product code talks to an interface it owns; one adapter per model sits behind it.
+sidebar:
+  order: 1
+---
+
+## Statement
+
+Product code calls an interface the team owns, never a vendor SDK or a model ID directly. Each model sits behind an adapter that implements that interface, and the model ID lives in configuration.
+
+## Rationale
+
+Vendors publish retirement dates for their models, and Anthropic's deprecation page states that requests to a retired model fail.[^anthropic] A system that calls one model version from many places has as many places to change when that date arrives. The Twelve-Factor App already asks for this shape for databases and mail servers: a backing service is an attached resource, and swapping one for another should need a change to configuration, not to the app's code.[^backing] A model is a backing service with a shorter lifetime. [ADR 001](/adrs/001-model-behind-a-port/) works through one such port with its swap cost.
+
+## Violation test
+
+**Does swapping the production model require editing any file outside the adapter and its configuration?**
+
+Yes means the principle is violated. Check it by listing the files a swap pull request touched.
+
+## Layer it protects
+
+The model layer of [Layers of an AI system](/framework/layers/): the port keeps its replacement from reaching the product.
+
+[^anthropic]: Model deprecations, Claude Platform Docs, https://platform.claude.com/docs/en/about-claude/model-deprecations, accessed 2026-11-28
+[^backing]: IV. Backing services, The Twelve-Factor App, https://12factor.net/backing-services, accessed 2026-12-03

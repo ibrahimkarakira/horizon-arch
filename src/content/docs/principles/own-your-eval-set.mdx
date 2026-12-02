@@ -1,0 +1,27 @@
+---
+title: Keep an evaluation set you own
+description: The test set that decides a model swap belongs to the team, is versioned, and mirrors the real workload.
+sidebar:
+  order: 3
+---
+
+## Statement
+
+The team keeps its own evaluation set: cases drawn from its real task distribution, graders, and expected outputs, versioned in a store it controls. Public leaderboards and vendor benchmarks inform the shortlist; they do not decide the swap.
+
+## Rationale
+
+A swap decision is only as good as the set that judged it. Anthropic's guidance asks for eval cases that mirror the real task distribution and include edge cases,[^anthropic] which no public benchmark can do for a given product. OpenAI's guidance treats evaluation as a continuous process in which the set grows,[^openai] so the set has to be owned and versioned, or the version that judged last quarter's swap is lost. The [eval-gated swap](/architectures/eval-gated-swap/) shows the set in use.
+
+## Violation test
+
+**Is there a versioned evaluation set, stored by the team, that was run against both the old and the new model before the last swap?**
+
+No means the principle is violated.
+
+## Layer it protects
+
+The evaluation assets layer of [Layers of an AI system](/framework/layers/), and through it every model swap.
+
+[^anthropic]: Define success criteria and build evaluations, Claude Platform Docs, https://platform.claude.com/docs/en/test-and-evaluate/develop-tests, accessed 2026-11-28
+[^openai]: Evaluation best practices, OpenAI API documentation, https://developers.openai.com/api/docs/guides/evaluation-best-practices, accessed 2026-11-28

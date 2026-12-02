@@ -1,0 +1,26 @@
+---
+title: Keep prompts and instructions as versioned data
+description: Prompts, templates and instruction files live in version control as files, reviewed and tested like code.
+sidebar:
+  order: 2
+---
+
+## Statement
+
+Every prompt, template and instruction file the system sends to a model is a file in version control, loaded at run time, with its revision recorded next to each output it produced. None is built only inside a library's hidden defaults or typed into a vendor console.
+
+## Rationale
+
+A model swap is one of the drivers that forces a prompt rewrite (see [Model Half-Life](/framework/model-half-life/)), so the prompt history is the evidence for what changed and why. 12-Factor Agents makes the same argument under "own your prompts": write exactly the instructions the agent needs, and build tests and evals for prompts as for any other code.[^own] This principle adds the architectural half: keeping prompts as data separate from code means a prompt revision can ship, be measured and be rolled back without a code release, and an old revision can be re-run against a new model.
+
+## Violation test
+
+**Can every prompt that reached production last month be recovered, byte for byte, from version control?**
+
+No means the principle is violated.
+
+## Layer it protects
+
+The instructions and prompts layer of [Layers of an AI system](/framework/layers/).
+
+[^own]: Factor 2: Own your prompts, 12-Factor Agents (humanlayer/12-factor-agents), https://github.com/humanlayer/12-factor-agents/blob/main/content/factor-02-own-your-prompts.md, accessed 2026-12-03

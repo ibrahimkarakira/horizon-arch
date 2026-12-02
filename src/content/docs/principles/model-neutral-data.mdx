@@ -1,0 +1,27 @@
+---
+title: Store data in model-neutral formats
+description: Keep the source text and open formats; treat vectors and model-specific artefacts as rebuildable caches.
+sidebar:
+  order: 4
+---
+
+## Statement
+
+The system of record holds data a different model could read: source text, conversations and tool schemas in open formats. Anything one model produced for its own use, such as embedding vectors, is a cache tagged with the model ID and rebuildable from the record.
+
+## Rationale
+
+Vectors are bound to the model that made them: even one vendor's two current embedding models return 1,536 and 3,072 dimensions by default,[^dims] so an index built for one cannot hold the other's output. If the source text behind each vector is not kept, a model swap becomes a data loss instead of a rebuild. Machine-learning systems also tend to entangle their parts, so that changing one input changes everything downstream;[^debt] a neutral record is the fixed point a rebuild starts from. The [model-neutral data layer](/architectures/neutral-data-layer/) sorts each artefact into portable or model-bound and prices the rebuild.
+
+## Violation test
+
+**Is there any stored item whose only copy is in a form produced by one specific model?**
+
+Yes means the principle is violated.
+
+## Layer it protects
+
+The data and memory layer of [Layers of an AI system](/framework/layers/).
+
+[^dims]: Vector embeddings, OpenAI API documentation (archived https://web.archive.org/web/20261130223227/https://developers.openai.com/api/docs/guides/embeddings), https://developers.openai.com/api/docs/guides/embeddings, accessed 2026-12-03
+[^debt]: Hidden Technical Debt in Machine Learning Systems, NeurIPS 2015, https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html, accessed 2026-11-25
