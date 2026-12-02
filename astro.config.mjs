@@ -23,7 +23,7 @@ export default defineConfig({
         group('ADRs', 'adrs'),
         group('Essays', 'essays'),
         group('Scenarios', 'scenarios'),
-        { label: 'Scoreboard', items: ['scoreboard'] },
+        { label: 'Scoreboard', items: ['scoreboard', 'critics'] },
         group('Reference', 'reference'),
       ],
     }),

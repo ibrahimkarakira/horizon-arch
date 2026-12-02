@@ -1,0 +1,46 @@
+name: Challenge a prediction
+description: Argue that a published prediction's probability, assumption or resolution rule is wrong, with evidence.
+title: "Challenge: "
+labels: ["challenge"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for challenging a prediction. Read the [critics guide](https://github.com/ibrahimkarakira/horizon-arch/blob/main/src/content/docs/critics.mdx) first: it says what counts as a valid challenge and what happens next. You get a first reply within 48 hours.
+  - type: input
+    id: prediction-id
+    attributes:
+      label: Prediction id
+      description: The id of one published prediction, as in its file name under predictions/. One prediction per challenge.
+      placeholder: P2100-001
+    validations:
+      required: true
+  - type: input
+    id: assumption
+    attributes:
+      label: Which assumption
+      description: The assumption id you dispute (A1, A2, ...), or "resolution rule" or "probability basis" if your challenge is about those.
+      placeholder: A2
+    validations:
+      required: true
+  - type: input
+    id: evidence-url
+    attributes:
+      label: Evidence URL
+      description: A public source anyone can open. Put further sources in the argument below.
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: proposed-probability
+    attributes:
+      label: Proposed probability
+      description: The probability you would give, a whole number from 1 to 99. Leave empty if you challenge the wording or the resolution rule, not the number.
+      placeholder: "55"
+  - type: textarea
+    id: argument
+    attributes:
+      label: Argument
+      description: What the evidence shows and why it moves the prediction. Quote the passage that matters.
+    validations:
+      required: true

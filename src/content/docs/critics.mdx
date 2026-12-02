@@ -1,0 +1,68 @@
+---
+title: Challenge a prediction
+description: How to challenge a published prediction, what counts as a valid challenge, how it is credited and how a revision is logged.
+---
+
+## Read this first
+
+Every prediction on this site carries a probability, the assumptions behind it and a rule for how it resolves. Any of those can be wrong, and the cheapest way to find out is for someone who disagrees to say so with evidence. This page is the process for that. Challenges are filed as GitHub issues through the [challenge form](https://github.com/ibrahimkarakira/horizon-arch/issues/new?template=challenge.yml), so the argument, the reply and the outcome stay public next to the prediction they are about.
+
+The idea of inviting critics openly, and keeping a dated public log of what changed because of them, follows the AI 2027 scenario, which ran a bets and bounties programme for errors and changed forecasts and keeps a changelog of its edits.[^ai2027] This repository offers no money. Credit is recognition in the log, described below.
+
+## What counts as a valid challenge
+
+A challenge is valid when it has all four of these:
+
+1. **One prediction id**, such as `P2100-001`. A challenge that disputes several predictions is split into one issue each.
+2. **A target**: one assumption id (`A1`, `A2`, ...), the probability basis or the resolution rule.
+3. **Public evidence**: at least one URL anyone can open. A source behind a paywall is accepted if its claim is quoted in the issue; private or confidential material is not, and an issue that contains it is closed and its text removed.
+4. **An argument** that connects the evidence to the prediction: what the source shows and which way, and roughly how far, it should move the number. A proposed probability is welcome but optional, because a challenge to wording or to the resolution rule may not change the number at all.
+
+Not a challenge: disagreement without a source, a request to change the topic of a prediction, or an objection to a resolved prediction's outcome after `resolved_on`. A resolved prediction is never edited; a better claim becomes a new prediction.
+
+The form requires the prediction id, the target and the evidence URL, and GitHub will not submit it without them.[^forms]
+
+## What happens next
+
+1. **Within 48 hours** the issue gets a first reply: either it is accepted for review, or it is marked invalid with the missing item named, so it can be fixed and reopened.
+2. **Review.** The evidence is read and, where it touches a measured value, the script behind that value is re-run on the cited data. The reply quotes what was checked.
+3. **Outcome.** Every reviewed challenge ends in exactly one of three outcomes, posted on the issue:
+   - **Revision**: the probability changes, or the assumption or resolution wording is corrected before any checkpoint is affected.
+   - **Rebuttal**: the prediction stays as it is, with the reason the evidence does not move it.
+   - **Withdrawal**: the prediction is withdrawn (`status: withdrawn`) because the challenge shows it cannot be resolved fairly.
+4. The issue is closed with a link to the commit that applied the outcome, or to the reply that rejected it.
+
+## How credit works
+
+If a challenge leads to a revision or a withdrawal, the challenger is named in that entry: the `reason` of the revision starts with the challenge issue number and the GitHub handle it was filed from, and the `CHANGELOG.md` line for that change repeats it. Say in the issue if you would rather not be named; the entry then reads "an anonymous challenger". A rebuttal is not credited in the prediction file, but the issue stays open to read and can be cited by a later challenge.
+
+## How revisions are logged
+
+A revision is appended to the prediction file's `revisions` list with its date, the new probability and the reason. Earlier revisions are never edited or removed, so the file holds the full history of the number. Every build regenerates the prediction changelog, `src/data/changelog.json`, from these lists (the same step that feeds the [scoreboard](/scoreboard/)), so a revision is logged there with its date, probability and reason without a separate step. A withdrawal sets `status: withdrawn` on the prediction. Each revision or withdrawal also gets a line in the repository's `CHANGELOG.md`.
+
+## Worked example (synthetic)
+
+This example is invented to show the process. The issue number, handle and evidence URL do not exist.
+
+A critic files issue `#0` against `P2100-001` (see [2100 scenarios](/scenarios/2100/)), targeting assumption `A2`, "Each vendor releases new model versions more often than once a decade." The evidence URL is `https://example.org/release-cadence` and the argument says one of the three vendors has released no new model version for four years, so the cadence assumption is weaker than the probability basis states. The proposed probability is 70.
+
+1. Within 48 hours the issue is accepted: it names one prediction, one assumption, public evidence and an argument.
+2. Review re-runs `node scripts/model-halflife.mjs` on `data/model-lifetimes.csv`. The median is unchanged, but the critic is right that `A2` is not checked anywhere: no proxy measures release cadence.
+3. Outcome: revision, from 80 to 75. Smaller than proposed, because the measured median is still far below the 10-year threshold, but `A2` has lost its support.
+4. The prediction file gets one new entry:
+
+```yaml
+revisions:
+  - date: 2027-03-01
+    probability: 75
+    reason: >
+      Challenge #0 by @example-critic: assumption A2 (release cadence) has no proxy and one vendor
+      has released no new version for four years. Lowered by 5; release cadence added to the proxy note.
+```
+
+The next build writes a `revised` entry to the prediction changelog for `P2100-001` dated 2027-03-01 with that reason, and the issue is closed with a link to the commit.
+
+## Sources checked
+
+[^ai2027]: About, AI 2027, https://ai-2027.com/about, accessed 2026-12-03
+[^forms]: Syntax for issue forms, GitHub Docs, https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms, accessed 2026-12-03
