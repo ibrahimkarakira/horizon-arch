@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" role="img" aria-labelledby="neutral-data-layer-title neutral-data-layer-desc">
+  <title id="neutral-data-layer-title">Model-neutral data layer: portable artefacts are kept and versioned, model-bound artefacts are rebuilt from them on a swap</title>
+  <desc id="neutral-data-layer-desc">Two columns. The left column, outlined in the long half-life accent, is headed "Portable: keep and version" and lists five artefacts stored as plain text or JSON: prompt templates, conversations, source documents, eval sets and tool schemas. The right column, outlined in the short half-life accent, is headed "Model-bound: rebuild on swap" and lists four artefacts tied to one model: embedding vectors, the vector index, tuned prompt variants and eval baselines. Arrows run from left to right only: source documents and conversations feed the embedding vectors, which feed the vector index; prompt templates feed the tuned prompt variants; eval sets feed the eval baselines. Tool schemas have no model-bound copy. Nothing flows from right to left, so every model-bound artefact can be deleted and regenerated from the portable column.</desc>
+  <defs>
+    <marker id="ndl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="ha-head-mark" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <style>
+    /* Colours come from the page palette (src/styles/diagrams.css); the fallbacks are the light theme. */
+    .ha-bg { fill: var(--ha-surface, #ffffff); }
+    .ha-row { fill: var(--ha-fill, #eef0f3); stroke: var(--ha-line, #5c6270); stroke-width: 1; }
+    .ha-keep { fill: none; stroke: var(--ha-long, #1c6690); stroke-width: 2; }
+    .ha-drop { fill: none; stroke: var(--ha-short, #a8411a); stroke-width: 2; stroke-dasharray: 6 4; }
+    .ha-flow { fill: none; stroke: var(--ha-line, #5c6270); stroke-width: 1.5; }
+    .ha-head-mark { fill: var(--ha-line, #5c6270); }
+    .ha-keep-name { fill: var(--ha-long, #1c6690); font: 600 16px system-ui, sans-serif; }
+    .ha-drop-name { fill: var(--ha-short, #a8411a); font: 600 16px system-ui, sans-serif; }
+    .ha-name { fill: var(--ha-ink, #1b1d22); font: 600 14px system-ui, sans-serif; }
+    .ha-note { fill: var(--ha-line, #5c6270); font: italic 13px system-ui, sans-serif; }
+  </style>
+  <rect class="ha-bg" width="900" height="400"/>
+
+  <rect class="ha-keep" x="16" y="16" width="300" height="330" rx="8"/>
+  <text class="ha-keep-name" x="32" y="44">Portable: keep and version</text>
+  <rect class="ha-drop" x="560" y="16" width="324" height="330" rx="8"/>
+  <text class="ha-drop-name" x="576" y="44">Model-bound: rebuild on swap</text>
+
+  <rect class="ha-row" x="36" y="64" width="260" height="44" rx="6"/>
+  <text class="ha-name" x="166" y="91" text-anchor="middle">Prompt templates</text>
+  <rect class="ha-row" x="36" y="120" width="260" height="44" rx="6"/>
+  <text class="ha-name" x="166" y="147" text-anchor="middle">Conversations</text>
+  <rect class="ha-row" x="36" y="176" width="260" height="44" rx="6"/>
+  <text class="ha-name" x="166" y="203" text-anchor="middle">Source documents</text>
+  <rect class="ha-row" x="36" y="232" width="260" height="44" rx="6"/>
+  <text class="ha-name" x="166" y="259" text-anchor="middle">Eval sets</text>
+  <rect class="ha-row" x="36" y="288" width="260" height="44" rx="6"/>
+  <text class="ha-name" x="166" y="315" text-anchor="middle">Tool schemas</text>
+
+  <rect class="ha-row" x="580" y="64" width="284" height="44" rx="6"/>
+  <text class="ha-name" x="722" y="91" text-anchor="middle">Tuned prompt variants</text>
+  <rect class="ha-row" x="580" y="148" width="284" height="44" rx="6"/>
+  <text class="ha-name" x="722" y="175" text-anchor="middle">Embedding vectors</text>
+  <rect class="ha-row" x="580" y="204" width="284" height="44" rx="6"/>
+  <text class="ha-name" x="722" y="231" text-anchor="middle">Vector index</text>
+  <rect class="ha-row" x="580" y="260" width="284" height="44" rx="6"/>
+  <text class="ha-name" x="722" y="287" text-anchor="middle">Eval baselines</text>
+
+  <path class="ha-flow" d="M296,86 L576,86" marker-end="url(#ndl-arrow)"/>
+  <path class="ha-flow" d="M296,142 L576,166" marker-end="url(#ndl-arrow)"/>
+  <path class="ha-flow" d="M296,198 L576,174" marker-end="url(#ndl-arrow)"/>
+  <path class="ha-flow" d="M722,192 L722,200" marker-end="url(#ndl-arrow)"/>
+  <path class="ha-flow" d="M296,254 L576,282" marker-end="url(#ndl-arrow)"/>
+
+  <text class="ha-note" x="16" y="376">Arrows run one way: delete the right column and it can be regenerated from the left. Tool schemas have no model-bound copy.</text>
+</svg>

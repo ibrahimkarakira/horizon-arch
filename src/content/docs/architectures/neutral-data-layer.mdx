@@ -1,0 +1,71 @@
+---
+title: Model-neutral data and memory layer
+description: How to store prompts, conversations, embeddings, eval sets and tool schemas so that a model swap does not force a migration project, with a worksheet for the one cost that cannot be avoided.
+---
+
+import NeutralDataLayer from '../../../../diagrams/neutral-data-layer.svg';
+
+The data a system collects around a model outlives the model. Conversations, documents and eval sets are worth more each year; the model that first read them is retired on a vendor schedule (see [Model Half-Life](/framework/model-half-life/)). This architecture splits stored artefacts into two kinds: portable ones, kept in plain formats and versioned like source code, and model-bound ones, treated as caches that are rebuilt from the portable ones when the model changes. A swap then costs a rebuild, which can be priced, instead of a migration, which usually cannot.
+
+<figure class="diagram">
+  <NeutralDataLayer />
+  <figcaption>The claim this supports: if every model-bound artefact is derived one way from a portable one, a model swap deletes and regenerates the right column and touches nothing on the left. Embeddings are the costly part of that rebuild; the worksheet below prices it.</figcaption>
+</figure>
+
+## Portable or model-bound
+
+| Artefact | Kind | How to store it | What a swap does to it |
+|---|---|---|---|
+| Prompt templates | Portable | Plain text in version control, with variables named, not interpolated | Nothing; the template is the source of any tuned variant |
+| Conversations | Portable | Raw text with roles, timestamps and the model ID that produced each turn, as JSON Lines or a table | Nothing; the model ID becomes history |
+| Source documents | Portable | The original files plus the chunking rules, so chunks can be cut again | Nothing, unless the new model's input limit forces new chunk sizes |
+| Eval sets | Portable | Inputs, expected outputs and graders, frozen and hashed (see [eval-gated swap](/architectures/eval-gated-swap/)) | Nothing; the set judges the swap |
+| Tool schemas | Portable | JSON Schema, which is how MCP already defines a tool's input[^mcp] | Nothing, if no vendor-specific wrapper is stored with it |
+| Tuned prompt variants | Model-bound | Generated from a template, keyed by model ID | Re-tuned and re-evaluated for the new model |
+| Embedding vectors | Model-bound | Keyed by model ID, dimensions and chunking version, next to the chunk ID they came from | Recomputed; vectors from two models do not share a space |
+| Vector index | Model-bound | Built from one model's vectors; never the only copy of anything | Rebuilt from the new vectors |
+| Eval baselines | Model-bound | Scores keyed by set hash and model ID | A new baseline is run; the old one stays as the comparison |
+
+Vectors are model-bound for a mechanical reason as well as a semantic one: one vendor's current embedding models return 1,536 and 3,072 dimensions by default, and both can be shortened with a `dimensions` parameter,[^dims] so even two models from the same vendor can produce vectors an index built for the other cannot hold. Store the model ID and the dimension count with every vector, and keep the text each vector came from, so a rebuild needs no lookup outside the store.
+
+## Rules for the layer
+
+- **Nothing model-bound is the only copy.** If the source of a model-bound artefact is lost, it is no longer a cache, and the next swap becomes a migration.
+- **Key every model-bound artefact by model ID.** Old and new vectors can then sit side by side during a swap, and the [eval-gated swap](/architectures/eval-gated-swap/) can compare retrieval on both before the old index is deleted.
+- **Keep vendor wrappers out of the portable column.** A tool schema stored inside one vendor's request format is model-bound by accident. Store the JSON Schema; generate the wrapper.
+- **Record the chunking version.** A new model with a different input limit may need different chunks, and that changes the item count in the worksheet below.
+
+## Re-embedding cost worksheet
+
+A swap of the embedding model means embedding the whole corpus again. The cost is tokens times price; the time is tokens divided by the throughput you are allowed. Two worked examples:
+
+| Input | Example A | Example B | Where the number comes from |
+|---|---|---|---|
+| Items | 1,000,000 | 250,000 | Invented for the example; use your chunk count |
+| Tokens per item | 500 | 1,200 | Invented for the example; use your mean chunk length in the new model's tokenizer |
+| Price per million tokens | $0.02 | $0.13 | One vendor's list prices for its small and large embedding models on the access date[^pricing] |
+| Throughput (tokens per minute) | 1,000,000 | 500,000 | Invented for the example; use your own rate limit, which depends on your account |
+| **Tokens** | 500,000,000 | 300,000,000 | Items times tokens per item |
+| **Cost** | $10.00 | $39.00 | Tokens divided by one million, times price |
+| **Time** | 500 minutes (8.3 hours) | 600 minutes (10.0 hours) | Tokens divided by throughput |
+
+The same arithmetic as a script, `scripts/reembed-cost.mjs`, with both examples as its tests:
+
+```sh
+node scripts/reembed-cost.mjs --items 1000000 --tokens-per-item 500 --price-per-million 0.02 --tokens-per-minute 1000000
+```
+
+In both examples the money is small and the time is not: a rebuild that takes most of a working day has to run beside the old index, which is the reason for keying vectors by model ID.
+
+## What this does not prove
+
+- **It does not prove a rebuild is cheap for every corpus.** The examples use invented sizes. A corpus a thousand times larger costs a thousand times more, and list prices change.
+- **It does not make retrieval quality portable.** A rebuilt index returns different neighbours. Whether they are as good is a question for the eval set, not for this layer.
+- **It does not cover fine-tuned weights.** A model fine-tuned on your data is model-bound and cannot be rebuilt for another vendor's base model by re-running a script; keep the training data in the portable column and treat the weights as a cache with a high rebuild cost.
+- **It does not remove re-tuning work.** Prompt variants still need tuning and evaluating for the new model; this layer only makes sure the templates they come from survive.
+
+## Sources checked
+
+[^pricing]: Pricing, OpenAI API documentation (embedding models text-embedding-3-small $0.02 and text-embedding-3-large $0.13 per million input tokens; archived https://web.archive.org/web/20261202141342/https://developers.openai.com/api/docs/pricing), https://developers.openai.com/api/docs/pricing, accessed 2026-12-03
+[^dims]: Vector embeddings, OpenAI API documentation (archived https://web.archive.org/web/20261130223227/https://developers.openai.com/api/docs/guides/embeddings), https://developers.openai.com/api/docs/guides/embeddings, accessed 2026-12-03
+[^mcp]: Tools, Model Context Protocol specification 2025-11-25, https://modelcontextprotocol.io/specification/2025-11-25/server/tools, accessed 2026-12-03
