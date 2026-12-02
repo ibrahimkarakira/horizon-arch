@@ -1,0 +1,82 @@
+---
+title: Design for the swap
+description: The model under an AI system will be replaced on someone else's calendar, so the system should be built so that replacing it is cheap.
+draft: true
+---
+
+import HalfLifeLayers from '../../../../diagrams/half-life-layers.svg';
+
+{/* Essay 1 (issue #22), the founding essay, target about 1,200 words. This draft holds the outline, the sources
+    and the hero diagram; the prose is Ibrahim's: write it in the PROSE slots, update the reading time, then delete
+    `draft: true` to publish. tests/essay-design-for-the-swap.test.mjs fails when the reading time does not match
+    the word count, when a number is neither computed from data/model-lifetimes.csv nor on its cited list, or when
+    a footnote breaks the citation check. */}
+
+Reading time: about 4 minutes (200 words a minute).
+
+{/* PROSE (Ibrahim): opening. The claim in one paragraph: the model is the part of the system you control least, so design for the day it is replaced. */}
+
+## The problem
+
+- Every major vendor publishes a page of deprecated models with retirement dates: OpenAI,[^openai] Anthropic[^anthropic] and Google.[^google]
+- A retired model is not slower or worse; it is gone. Anthropic's page says requests to a retired model fail.[^anthropic]
+- Anthropic promises at least 60 days' notice before retiring a publicly released model.[^anthropic] That is the window a team has to move, test and ship.
+- From the three vendors' deprecation pages and their release notes and launch posts, as collected in data/model-lifetimes.csv, over n = 76 model versions, the median time from a version's release to its deprecation notice is 302.5 days; the quartiles are 196 and 414.5 days.[^openai][^anthropic][^google] Method and limits: [Model lifetimes from public vendor pages](/framework/model-lifetimes/). The median counts only versions that already have a notice; models still on sale are left out, which biases it short.
+- So a system wired to one model ID has a lifetime set partly by a calendar it does not own.
+
+{/* PROSE (Ibrahim): the cost of a swap that was never planned for. Keep it general; no named organisation. */}
+
+## Model Half-Life
+
+- Definition: the median time one version of a layer stays in service before it is replaced, measured for each layer separately. Full method: [Model Half-Life](/framework/model-half-life/).
+- The vendor median above is not the model layer's half-life inside a given system. It ends at the deprecation notice, when the switch-over window opens; a system can keep a version until that version's retirement date, which is the hard limit, and can swap sooner.
+- The Model Half-Life method uses the median because it needs no assumption that lifetimes decay exponentially, and it counts versions still in service as censored instead of dropping them. The vendor median above does not do that yet.
+
+{/* PROSE (Ibrahim): why a number, even a rough one, beats "models change fast". */}
+
+## Six layers
+
+<figure class="diagram">
+  <HalfLifeLayers />
+  <figcaption>The claim this supports: an AI system is six layers that can each be replaced on their own, and only the model layer has a public number so far, the vendor median of 302.5 days from release to deprecation notice (n = 76). That is when the switch-over window typically opens; each version's own retirement date is the hard limit. The other five are measured from a system's own history. Source: data/model-lifetimes.csv.</figcaption>
+</figure>
+
+- Model; instructions and prompts; tool and API interface; data and memory; evaluation assets; human process. Each is described on [Layers of an AI system](/framework/layers/).
+- Each changes for its own reasons: vendor retirements, product changes, SDK versions, re-indexing, new failure modes, new rules.
+- Machine-learning systems are prone to coupling across those seams, through boundary erosion and entanglement,[^debt] so one layer's replacement can force another's.
+
+{/* PROSE (Ibrahim): one paragraph on the seam as the unit of design. */}
+
+## Three consequences for architecture
+
+- **Put a port between model and product.** The application talks to an interface it owns; an adapter talks to the vendor. This is the ports-and-adapters pattern, which isolates an application from the devices and services it runs against.[^hexagonal] Principle: [Put a port between model and product](/principles/port-between-model-and-product/).
+- **Keep the evaluation set and the data your own.** A swap is only safe if the same tests can run against the old and the new model, and if stored data does not exist only in a form one model produced. Principles: [Keep an evaluation set you own](/principles/own-your-eval-set/) and [Store data in model-neutral formats](/principles/model-neutral-data/).
+- **Price the swap when you make the decision.** An architecture decision record that adds a model dependency also records what replacing it would cost. The template follows MADR, the Markdown Architectural Decision Records format,[^madr] and adds a required swap cost block: [ADRs that price the swap](/adrs/).
+
+{/* PROSE (Ibrahim): what the three have in common: each makes the next swap a routine change instead of a project. */}
+
+## What this repo will and will not do
+
+- **Will:** publish the framework, the dataset behind every number, reference architectures, design principles and an ADR template, all under open licences.
+- **Will:** make dated, falsifiable predictions with probabilities, and keep score in public on the [scoreboard](/scoreboard/).
+- **Will not:** rank vendors or models. A retirement date describes a published lifecycle, not the quality of a model.
+- **Will not:** repeat what exists. The Twelve-Factor App already covers building and running a service, including backing services as attached resources;[^twelve] this repo adds one concern, the cost of replacing a layer.
+- **Will not:** state a number it cannot reproduce. Every number links to its data or its source.
+
+## What would change my mind
+
+- If vendors began to keep model versions available indefinitely, or committed to notice periods measured in years, retirement dates would stop forcing swaps of the model layer and the case for designing around it would weaken.
+- If teams that measure their own layers found that the model is rarely the shortest-lived one, the seams worth investing in would be elsewhere, and the framework's emphasis on the model would be wrong.
+- If the cost of a planned swap turned out no lower than the cost of an unplanned one, the three consequences above would not be worth their upfront price.
+
+{/* PROSE (Ibrahim): turn the three bullets into one paragraph in your own voice, and say which result you would publish first. */}
+
+## Sources checked
+
+[^openai]: Deprecations, OpenAI API documentation, https://developers.openai.com/api/docs/deprecations, accessed 2026-12-03
+[^anthropic]: Model deprecations, Claude Platform Docs, https://platform.claude.com/docs/en/about-claude/model-deprecations, accessed 2026-12-03
+[^google]: Gemini deprecations, Gemini API documentation, https://aistudio.google.com/docs/deprecations, accessed 2026-12-03
+[^debt]: Hidden Technical Debt in Machine Learning Systems, NeurIPS 2015, https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html, accessed 2026-12-03
+[^hexagonal]: Hexagonal architecture (Ports and Adapters), https://alistair.cockburn.us/hexagonal-architecture/, accessed 2026-12-03
+[^madr]: MADR: Markdown Architectural Decision Records, https://adr.github.io/madr/, accessed 2026-12-03
+[^twelve]: The Twelve-Factor App, https://12factor.net/, accessed 2026-12-03
