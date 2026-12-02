@@ -1,0 +1,27 @@
+---
+title: Assume the interface will change before the model does
+description: Tool schemas and protocol versions move on their own schedule; pin them and keep them behind the same port.
+sidebar:
+  order: 7
+---
+
+## Statement
+
+Tool schemas, SDK versions and protocol revisions are treated as dependencies that will change even while the model stays the same. Each is pinned, recorded with the outputs it produced, and kept behind the port so a change to it is local.
+
+## Rationale
+
+The Model Context Protocol uses dated version identifiers that mark the last date backwards-incompatible changes were made,[^versioning] so a tool integration can break on a protocol revision with no model change at all. 12-Factor Agents describes tools as structured output from the model that triggers deterministic code;[^tools] the schema is the contract between the two, and it belongs to the team, not to any one model. Planning for the interface to move first keeps a protocol upgrade from being mistaken for a model regression.
+
+## Violation test
+
+**Is any tool schema, SDK or protocol version used in production unpinned or unrecorded?**
+
+Yes means the principle is violated.
+
+## Layer it protects
+
+The tool and API interface layer of [Layers of an AI system](/framework/layers/).
+
+[^versioning]: Versioning, Model Context Protocol, https://modelcontextprotocol.io/specification/versioning, accessed 2026-12-03
+[^tools]: Factor 4: Tools are just structured outputs, 12-Factor Agents (humanlayer/12-factor-agents), https://github.com/humanlayer/12-factor-agents/blob/main/content/factor-04-tools-are-structured-outputs.md, accessed 2026-12-03

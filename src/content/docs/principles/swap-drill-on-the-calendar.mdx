@@ -1,0 +1,28 @@
+---
+title: Keep a swap drill on the calendar
+description: Rehearse a model swap on a schedule, before a vendor retirement date forces one.
+sidebar:
+  order: 6
+---
+
+## Statement
+
+A model swap is rehearsed on a fixed schedule: a candidate model runs through the full swap path, from the evaluation set to the rollback, with nothing shipped unless it passes. The date of the last drill and its result are recorded.
+
+## Rationale
+
+OpenAI, Anthropic and Google each publish a page of deprecated models with shutdown or retirement dates.[^openai][^anthropic][^google] A team that swaps only when one of those dates arrives does every swap under a deadline it did not set. A drill turns the swap path into something that is known to work, and its result checks the swap cost the decision record estimated. How long vendors have kept models on offer before announcing their end is recorded in [Model lifetimes](/framework/model-lifetimes/).
+
+## Violation test
+
+**Has more than one quarter passed since the swap path was last run end to end?**
+
+Yes means the principle is violated. The quarter is this principle's default; a team may choose a shorter interval, and states it.
+
+## Layer it protects
+
+The model layer of [Layers of an AI system](/framework/layers/), through the human process that keeps its replacement routine.
+
+[^openai]: Deprecations, OpenAI API documentation, https://developers.openai.com/api/docs/deprecations, accessed 2026-11-28
+[^anthropic]: Model deprecations, Claude Platform Docs, https://platform.claude.com/docs/en/about-claude/model-deprecations, accessed 2026-11-28
+[^google]: Gemini deprecations, Gemini API documentation, https://aistudio.google.com/docs/deprecations, accessed 2026-11-28

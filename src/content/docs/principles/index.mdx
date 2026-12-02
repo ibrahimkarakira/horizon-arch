@@ -1,0 +1,28 @@
+---
+title: Design principles
+description: Seven principles for AI systems that outlive their models, each with a yes/no test that tells you when you broke it.
+sidebar:
+  label: Overview
+  order: 0
+---
+
+These are version 0 of the design principles behind the [framework](/framework/layers/). Each one has a statement, a rationale with sources, a violation test that is a question answered yes or no, and the layer of an AI system it protects. A principle without a test is advice; the test is what makes it checkable in a review.
+
+They do not repeat what already exists. The Twelve-Factor App covers how to build and run a service, including treating backing services as attached resources;[^twelve] 12-Factor Agents covers how to build a reliable agent, including owning prompts and treating tools as structured output.[^agents] These principles take both as given and add one concern: what each layer costs to replace when the model under it changes.
+
+## Checklist
+
+| # | Principle | Violation test | Layer it protects |
+|---|---|---|---|
+| 1 | [Put a port between model and product](/principles/port-between-model-and-product/) | Does swapping the production model require editing any file outside the adapter and its configuration? | Model |
+| 2 | [Keep prompts and instructions as versioned data](/principles/prompts-as-versioned-data/) | Can every prompt that reached production last month be recovered, byte for byte, from version control? | Instructions and prompts |
+| 3 | [Keep an evaluation set you own](/principles/own-your-eval-set/) | Is there a versioned evaluation set, stored by the team, that was run against both the old and the new model before the last swap? | Evaluation assets |
+| 4 | [Store data in model-neutral formats](/principles/model-neutral-data/) | Is there any stored item whose only copy is in a form produced by one specific model? | Data and memory |
+| 5 | [Record swap cost at decision time](/principles/record-swap-cost-at-decision-time/) | Does any accepted decision that adds a model or provider dependency lack a filled swap cost? | Human process |
+| 6 | [Keep a swap drill on the calendar](/principles/swap-drill-on-the-calendar/) | Has more than one quarter passed since the swap path was last run end to end? | Model, through human process |
+| 7 | [Assume the interface will change before the model does](/principles/interface-changes-first/) | Is any tool schema, SDK or protocol version used in production unpinned or unrecorded? | Tool and API interface |
+
+Questions 2 and 3 are violated by a "no"; the others by a "yes". Each page says which.
+
+[^twelve]: The Twelve-Factor App, https://12factor.net/, accessed 2026-12-03
+[^agents]: 12-Factor Agents, README (humanlayer/12-factor-agents), https://github.com/humanlayer/12-factor-agents/blob/main/README.md, accessed 2026-12-03
