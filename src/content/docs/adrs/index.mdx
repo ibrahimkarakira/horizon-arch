@@ -1,0 +1,52 @@
+---
+title: ADRs that price the swap
+description: The ADR template with a required swap_cost block, how to estimate each field, and what "unknown" means.
+sidebar:
+  label: How to write one
+  order: 0
+---
+
+import { Code } from '@astrojs/starlight/components';
+import template from '/templates/adr-swap-cost.md?raw';
+
+An architecture decision record (ADR) is a short document that captures one decision, its context and its consequences, the format described in a 2011 blog post.[^adr-origin] The ADRs here use the section layout of [MADR](https://adr.github.io/madr/), the Markdown Architectural Decision Records template,[^madr] so a team that already writes MADR can read and write them without learning a new format.
+
+## What we add
+
+Any decision that takes on a model, an embedding model, a tool schema or a provider API also takes on the cost of replacing it later. MADR's template records the options and the outcome; it has no field for that cost.[^madr] We add three things:
+
+1. A `dependency` block naming the one external thing the decision depends on.
+2. A required `swap_cost` block, estimated on the day the decision is made, when the people who made it still know why.
+3. A `half_life_estimate`: how long that dependency is expected to last as it is. The [Model Half-Life framework](/framework/layers/) explains why this differs by layer.
+
+The body keeps MADR's sections and adds one, "Swap cost basis", which says how each estimate was reached.
+
+## The swap_cost fields
+
+| Field | Value | How to estimate it |
+|---|---|---|
+| `effort_person_days` | number or `unknown` | Count the work to replace the dependency and re-validate: code at the seam, prompt and config changes, rerunning the evaluation set, review. Use person-days, not calendar days. |
+| `data_migration` | text | Name every piece of stored data tied to this dependency (embeddings, fine-tuning sets, cached outputs, vendor-side files) and what rebuilding or converting it costs. Write `none` when nothing is stored. |
+| `behaviour_risk` | `low`, `medium` or `high` | How far downstream behaviour may shift after the swap. `low`: outputs are checked by exact tests. `medium`: outputs are judged by an evaluation set you own. `high`: users see free-form output and nothing measures it. |
+| `eval_assets_reusable` | `yes`, `partial`, `no` or `unknown` | Do the existing tests and evaluation sets run unchanged against a replacement? `partial` when some cases depend on this dependency's own format or limits. |
+| `lock_in_surface` | list, at least one item | The dependency-specific things the system relies on: output formats, limits, tokenizers, tool-call shapes, vendor features with no equivalent elsewhere. |
+| `reversible_within_days` | number or `unknown` | If the swap goes wrong, how many days to return to the old dependency, assuming it is still offered. |
+
+## What "unknown" means
+
+`unknown` says there is no basis for a number yet. It is allowed for the two day estimates, `eval_assets_reusable` and `half_life_estimate`, and it is a finding, not a pass: an ADR with `unknown` should say in "Swap cost basis" what would produce the estimate (a spike, a swap drill, a vendor's published limits) and when. `behaviour_risk` has no `unknown`: if you cannot tell, the honest value is `high`, because nothing measures the shift.
+
+## How it is checked
+
+`npm run build` first runs `node scripts/validate-adrs.mjs`, which checks every page in `src/content/docs/adrs/` except this one against `schema/adr.schema.mjs`. A missing field or a value outside its list fails the build with the file and the field path, for example `002-embedding-model.md: error: swap_cost.behaviour_risk: ...`. Run the script on its own to check one directory.
+
+## The template
+
+Copy `templates/adr-swap-cost.md` to `src/content/docs/adrs/<NNN>-<slug>.md` and replace every placeholder.
+
+<Code code={template} lang="md" title="templates/adr-swap-cost.md" />
+
+## Sources checked
+
+[^adr-origin]: "Documenting Architecture Decisions", Cognitect blog, https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions, accessed 2026-12-03
+[^madr]: MADR, Markdown Architectural Decision Records (full template, version 4.0.0 news), https://adr.github.io/madr/, accessed 2026-12-03
