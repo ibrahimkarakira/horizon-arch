@@ -1,0 +1,5 @@
+flowchart LR
+  tickets["Ticket service"] --> port["SummariserPort: summarise(ticket) -> summary"]
+  evals["Evaluation set (owned)"] --> port
+  port --> hosted["Adapter: hosted chat model API"]
+  port -.-> local["Adapter: self-hosted open-weights model (swap target)"]
