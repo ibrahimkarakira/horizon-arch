@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows Keep
 - Reference architecture: eval-gated model swap (`/architectures/eval-gated-swap/`), a five-step diagram with the output artefact of each step, a tool-neutral eval box and a "What this does not prove" section (#25).
 - Essay 2 data, as a draft awaiting its prose: `src/content/docs/essays/002-observed-model-lifetimes.mdx` with the median, quartiles and per-vendor spread of days to deprecation notice, each extreme cited by CSV line, a preview/stable split and six limits; the chart `diagrams/model-lifetimes.svg` comes from `node scripts/model-halflife.mjs --svg`, and a test fails when the chart or a number drifts from the CSV. The three vendor deprecation pages were re-read on 2026-11-28; all 112 rows still match, and their access dates are updated (#27).
 - 2100 scenarios: a method page (`/scenarios/2100/`) and the first three structural predictions, `predictions/P2100-001.yml` to `P2100-003.yml`. The schema adds `kind: structural` (required for 2100) with a required `proxy` note and an optional `conditional_on` list; the validator rejects unknown ids and cycles in `conditional_on` (#32).
+- ADRs that price the swap: `templates/adr-swap-cost.md` (MADR sections plus a required `swap_cost` block), `schema/adr.schema.mjs`, and `scripts/validate-adrs.mjs`, which runs before every build and fails it with the file and field path of a broken ADR; the guide at `/adrs/` says how to estimate each field and what `unknown` means (#17).
 
 ## [0.1.0] - 2026-11-27
 

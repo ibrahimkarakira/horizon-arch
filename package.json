@@ -9,15 +9,16 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "predev": "npm run validate && npm run scoreboard",
+    "predev": "npm run validate && npm run validate:adrs && npm run scoreboard",
     "dev": "astro dev",
-    "prebuild": "npm run validate && npm run scoreboard",
+    "prebuild": "npm run validate && npm run validate:adrs && npm run scoreboard",
     "build": "astro build",
     "preview": "astro preview",
     "lint": "astro check",
     "test": "node --test \"tests/**/*.test.mjs\"",
     "check": "node scripts/check.mjs",
     "validate": "node scripts/validate-predictions.mjs",
+    "validate:adrs": "node scripts/validate-adrs.mjs",
     "schema:json": "node scripts/build-schema-json.mjs",
     "scoreboard": "node scripts/scoreboard.mjs",
     "postbuild": "npm run check:sources",
