@@ -1,0 +1,69 @@
+---
+title: How horizon-arch compares
+description: What four neighbouring open-source projects and one forecasting site already do, where horizon-arch adds something, where it does not, and what to read there instead of here.
+---
+
+## Read this first
+
+Several public projects already cover parts of what this site does. This page says what each one does, based on its README and the files named below, and what horizon-arch adds on top. Stars and last-push dates are values returned by the GitHub REST API on the access date in the footnote; they change daily. A "does not" below means "the file cited does not say so", not "the project could never do it". If any of it is wrong, see [Corrections](#corrections).
+
+## What each project does
+
+| Project | Stars | Last push | What it is | Files read |
+|---|---|---|---|---|
+| [12-factor-agents](https://github.com/humanlayer/12-factor-agents) | 27,610 | 2025-09-21 | Twelve principles, plus a thirteenth "honorable mention", for building LLM-powered software that is reliable enough for production customers.[^api-12f] | `README.md`, `content/factor-10-small-focused-agents.md`, the repository root listing |
+| [awesome-agentic-patterns](https://github.com/nibzard/awesome-agentic-patterns) | 5,113 | 2026-12-08 | A curated catalogue of agentic AI patterns, each backed by a public reference, with a companion website that filters and compares them.[^api-aap] | `README.md`, `patterns/progressive-autonomy-with-model-evolution.md`, `patterns/swarm-migration-pattern.md`, the repository root listing |
+| [MADR](https://github.com/adr/madr) | 2,708 | 2026-12-04 | The Markdown Architectural Decision Records template, in full, minimal and bare variants.[^api-madr] | `README.md`, `template/adr-template.md`, the repository root listing |
+| [architecture-decision-record](https://github.com/architecture-decision-record/architecture-decision-record) | 17,611 | 2026-12-04 | A general collection of ADR guidance, example templates, teamwork questions and tool links.[^api-adr] | `README.md`, the business-case template, the repository root listing |
+| [AI 2027](https://ai-2027.com/) | n/a (not on GitHub) | n/a | A scenario forecast of AI progress on its own site, with research supplements for compute, timelines, takeoff, goals and security, and a public changelog of edits.[^ai2027] | the About page |
+
+## Where horizon-arch differs
+
+- **12-factor-agents** gives principles for building an agent today. It asks whether its advice still holds "if LLMs get smarter" and answers that small, focused agents can grow in scope as models improve,[^f10] but its factor list has no factor for replacing the model a system depends on, and its README makes no dated prediction.[^readme-12f] horizon-arch is about that replacement: the [Model Half-Life](/framework/model-half-life/) framing, the [principles](/principles/) that each come with a yes/no violation test, and predictions with resolution dates on the [scoreboard](/scoreboard/).
+- **awesome-agentic-patterns** catalogues patterns that help agents get work done, including model routing and fallback. Its README does not list a pattern for decision records, dated forecasts or estimating what replacing a model would cost.[^readme-aap] horizon-arch's [reference architectures](/architectures/eval-gated-swap/) overlap in topic with some of its patterns; the difference is that each one here is designed around replacing the model, and the [neutral data layer](/architectures/neutral-data-layer/) comes with a re-embedding cost worksheet.
+- **MADR** standardises the sections of a decision record. Its template records options, outcome and consequences, and does not have a field for the cost of undoing the decision.[^madr-template] horizon-arch keeps MADR's section layout and adds a required, validated `swap_cost` block and a "Swap cost basis" section ([ADRs that price the swap](/adrs/)).
+- **architecture-decision-record** covers ADRs for any kind of decision. Its business-case template asks for a cost analysis per candidate, in free text,[^bizcase] and its README now includes AI-related material: two Claude Code skills for writing ADRs and a section on fitness functions that use an LLM.[^readme-adr] It does not define a structured, machine-checked field for the cost of swapping a model dependency.[^readme-adr] That field is what horizon-arch adds.
+- **AI 2027** is the format model for the prediction side: a scenario with its research shown and a dated changelog of edits.[^ai2027] horizon-arch borrows the open-critique idea for its [challenge process](/critics/), applies it to software architecture rather than AI capabilities, and requires every prediction to pass a validator before it can be published.
+
+## Where it does not differ
+
+- **Treating model-specific code as temporary is not new.** The "Progressive Autonomy with Model Evolution" pattern already says to treat scaffolding around a model as disposable, mark it as temporary at build time, and remove it when evals show a newer model no longer needs it.[^pattern-pame] horizon-arch's principles reach a similar conclusion from the other side: plan for the swap before it is forced.
+- **The ADR format is MADR's.** Section names and status values follow MADR on purpose, so a team that already writes MADR can read these records without learning a new format.[^madr-template]
+- **Owning your prompts is 12-factor-agents' second factor.**[^readme-12f] The principle [prompts as versioned data](/principles/prompts-as-versioned-data/) is close to it; what it adds is the architectural half: prompts kept as data apart from code, each output recorded with the prompt revision that produced it, so a revision can be rolled back or re-run against a new model.
+- **Open critique of a forecast is AI 2027's idea**, as the [challenge page](/critics/) already says.[^ai2027]
+
+## What we do not claim
+
+- That these forecasts are better than anyone else's. The probabilities are not calibrated: calibration needs many resolved predictions, and the [scoreboard](/scoreboard/) makes no calibration claim below 20 scored predictions.
+- That every part of the framework is new. The section above lists the parts that are not.
+- That 2100 can be predicted. The [2100 items](/scenarios/2100/) are structural scenarios tied to near-term proxy checkpoints and labelled as such.
+- That any of the projects above is worse at what it sets out to do. They have different goals.
+
+## Link instead of duplicating
+
+These are better read at the source than summarised here:
+
+- Building a single agent well: the [12 factors](https://github.com/humanlayer/12-factor-agents#the-short-version-the-12-factors).
+- Choosing a pattern for one agent, including model routing and fallback: the [awesome-agentic-patterns website](https://agentic-patterns.com).
+- Writing a decision record in general, including the full template with explanations: [MADR's documentation](https://adr.github.io/madr/).
+- When to write an ADR, file naming, team process and other templates: the [architecture-decision-record README](https://github.com/architecture-decision-record/architecture-decision-record#readme).
+- Forecasting AI capabilities: [AI 2027](https://ai-2027.com/) and its research supplements.
+
+## Corrections
+
+If a description, number or "does not" above is wrong or out of date, [open an issue](https://github.com/ibrahimkarakira/horizon-arch/issues/new) with the project name, the file or line that shows it and what the page should say. Maintainers of the projects above are especially welcome to do this. Corrections are applied with a new access date and a line in `CHANGELOG.md`.
+
+## Sources checked
+
+[^api-12f]: GitHub REST API, repository humanlayer/12-factor-agents, https://api.github.com/repos/humanlayer/12-factor-agents, accessed 2026-12-09
+[^api-aap]: GitHub REST API, repository nibzard/awesome-agentic-patterns, https://api.github.com/repos/nibzard/awesome-agentic-patterns, accessed 2026-12-09
+[^api-madr]: GitHub REST API, repository adr/madr, https://api.github.com/repos/adr/madr, accessed 2026-12-09
+[^api-adr]: GitHub REST API, repository architecture-decision-record/architecture-decision-record, https://api.github.com/repos/architecture-decision-record/architecture-decision-record, accessed 2026-12-09
+[^ai2027]: About, AI 2027 (sections "Bets and bounties" and "Changelog"), https://ai-2027.com/about, accessed 2026-12-09
+[^f10]: Factor 10: Small, Focused Agents, section "What if LLMs get smarter?", 12-factor-agents, https://github.com/humanlayer/12-factor-agents/blob/main/content/factor-10-small-focused-agents.md, accessed 2026-12-09
+[^readme-12f]: README, sections "The Short Version: The 12 Factors" and "Honorable Mentions", 12-factor-agents, https://github.com/humanlayer/12-factor-agents/blob/main/README.md, accessed 2026-12-09
+[^readme-aap]: README, sections "What counts as a pattern?" and "Quick Tour of Categories", awesome-agentic-patterns, https://github.com/nibzard/awesome-agentic-patterns/blob/main/README.md, accessed 2026-12-09
+[^pattern-pame]: Progressive Autonomy with Model Evolution, awesome-agentic-patterns, https://github.com/nibzard/awesome-agentic-patterns/blob/main/patterns/progressive-autonomy-with-model-evolution.md, accessed 2026-12-09
+[^madr-template]: adr-template.md, MADR, https://github.com/adr/madr/blob/develop/template/adr-template.md, accessed 2026-12-09
+[^bizcase]: Decision record template for business case, architecture-decision-record, https://github.com/architecture-decision-record/architecture-decision-record/blob/main/locales/en-001/templates/decision-record-template-for-business-case/index.md, accessed 2026-12-09
+[^readme-adr]: README, sections "Claude Code skills for ADRs", "ADR example templates" and "Can fitness functions use AI?", architecture-decision-record, https://github.com/architecture-decision-record/architecture-decision-record/blob/main/README.md, accessed 2026-12-09

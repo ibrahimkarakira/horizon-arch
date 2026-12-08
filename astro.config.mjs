@@ -25,6 +25,7 @@ export default defineConfig({
         group('Scenarios', 'scenarios'),
         { label: 'Scoreboard', items: ['scoreboard', 'critics'] },
         group('Reference', 'reference'),
+        group('About', 'about'),
       ],
     }),
   ],
