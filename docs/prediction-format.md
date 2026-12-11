@@ -1,7 +1,7 @@
 # Prediction format
 
 Each prediction is one YAML file in `predictions/`, named after its id: `predictions/P2030-001.yml`.
-Start from `templates/prediction.yml` and replace every `<...>` placeholder.
+Start from `templates/prediction.yml` and replace every `<...>` placeholder. `docs/writing-predictions.md` covers how to word the claim, the resolution criteria and the probability basis.
 
 The field rules live in one place, `schema/prediction.schema.mjs`. `schema/prediction.schema.json` is generated from it for editors (`npm run schema:json`) and checks field shapes only.
 

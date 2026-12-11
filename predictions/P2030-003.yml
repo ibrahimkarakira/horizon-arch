@@ -1,0 +1,41 @@
+id: P2030-003
+title: The EU AI Act high-risk rules are in application by 2030
+claim: >
+  On 2030-12-31, the obligations of Regulation (EU) 2024/1689 (the AI Act) for high-risk AI systems apply both
+  to the Annex III use cases and to the Annex I regulated products; neither date has been pushed past
+  2030-12-31 and neither set of rules has been repealed.
+horizon: 2030
+resolution_date: 2030-12-31
+created: 2026-12-11
+probability: 85
+probability_basis: >
+  Reference class: the AI Act's own staged application dates. Base rate: of the five stages, three applied on
+  their original date (prohibitions 2025-02-02, general-purpose model rules 2025-08-02, general application
+  2026-08-02) and two, the high-risk rules, were postponed once by the AI Omnibus, which entered into force on
+  2026-07-27 (Annex III to 2027-12-02, Annex I to 2028-08-02). Start at 90: the new dates are law and sit two
+  to three years before the resolution date. Adjustment: -5 because the Omnibus shows these dates can be
+  reopened when standards run late; a delay past 2030-12-31 needs both a new amendment and a further slip of more
+  than two years. Recommended 85.
+assumptions:
+  - id: A1
+    statement: Harmonised standards for high-risk systems are published in time for providers to comply.
+    watch: The European Commission AI Act policy page and its standardisation updates.
+  - id: A2
+    statement: No further omnibus or simplification package moves the high-risk dates beyond 2030.
+    watch: The application timeline on the European Commission AI Act policy page.
+checkpoint_date: 2027-12-02
+checkpoint_signal: >
+  The Annex III high-risk rules start to apply on 2027-12-02 as scheduled. A further postponement adopted before
+  that date lowers the probability by at least 30 points.
+resolution_criteria: >
+  On or after 2030-12-31, read the application timeline on the European Commission AI Act policy page, and the
+  consolidated text of Regulation (EU) 2024/1689 on EUR-Lex where the page is unclear. True if both the Annex III
+  and the Annex I high-risk obligations apply on 2030-12-31. False if either applies only from a later date or has
+  been repealed.
+resolution_source: https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+status: open
+sources:
+  - title: AI Act, Shaping Europe's digital future, European Commission
+    url: https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+    accessed: 2026-12-11
+tags: [regulation, eu-ai-act]

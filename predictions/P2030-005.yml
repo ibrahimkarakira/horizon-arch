@@ -1,0 +1,54 @@
+id: P2030-005
+title: Model versions noticed in 2030 still lasted under two years
+claim: >
+  For model IDs whose deprecation notice is dated between 2030-01-01 and 2030-12-31 on the OpenAI, Anthropic
+  and Google deprecation pages, the median time from release to notice is under 730 days.
+horizon: 2030
+resolution_date: 2030-12-31
+created: 2026-12-11
+probability: 80
+probability_basis: >
+  Reference class: release-to-notice times in data/model-lifetimes.csv, grouped by notice year (pages read
+  2026-11-28). Base rate: median 259 days for 2025 notices (n = 22) and 308 days for 2026 notices (n = 54); 2 of
+  2 years are under 730, and only 2 of all 76 measured versions reached 730 days (start at 95). Adjustments: -10
+  because the median rose by 49 days in one year and longer support windows for enterprise customers could
+  keep pushing it up; -5 because the resolving set may be small if vendors retire fewer IDs (see P2030-001).
+  Recommended 80.
+assumptions:
+  - id: A1
+    statement: >
+      At least two of the three vendors keep a public deprecation page that dates each notice. Shared with
+      P2030-001, which reads the same pages.
+    watch: The three deprecation pages cited below.
+  - id: A2
+    statement: Release dates stay recoverable from vendor release notes or launch posts, as the method requires.
+    watch: Vendor release notes cited on the Model lifetimes page.
+checkpoint_date: 2028-06-30
+checkpoint_signal: >
+  Filter data/model-lifetimes.csv, refreshed with the Model lifetimes method, to rows whose deprecation_announced
+  is dated in 2027 and that also have a released date; the median of (deprecation_announced - released) in days
+  is under 730. A median above 550 days lowers the probability by at least 20 points.
+resolution_criteria: >
+  Between 2031-01-01 and 2031-01-31, apply the method on the Model lifetimes page of this site to the three
+  deprecation pages and take the rows with a notice dated 2030-01-01 to 2030-12-31. True if the median
+  release-to-notice time of the rows with both dates is under 730 days. Ambiguous if fewer than 10 rows have
+  both dates.
+resolution_source: >
+  https://developers.openai.com/api/docs/deprecations, https://platform.claude.com/docs/en/about-claude/model-deprecations
+  and https://aistudio.google.com/docs/deprecations, recorded as rows in data/model-lifetimes.csv; the median
+  is taken by hand over the rows with a notice dated in 2030, as in the resolution criteria
+status: open
+sources:
+  - title: Deprecations, OpenAI API documentation
+    url: https://developers.openai.com/api/docs/deprecations
+    accessed: 2026-12-11
+  - title: Model deprecations, Claude Platform Docs
+    url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+    accessed: 2026-12-11
+  - title: Gemini deprecations, Gemini API documentation
+    url: https://aistudio.google.com/docs/deprecations
+    accessed: 2026-12-11
+  - title: data/model-lifetimes.csv, horizon-arch
+    url: https://github.com/ibrahimkarakira/horizon-arch/blob/main/data/model-lifetimes.csv
+    accessed: 2026-12-11
+tags: [model-lifetimes, deprecations]
