@@ -1,0 +1,55 @@
+id: P2030-001
+title: Vendors keep announcing model retirements at least 20 times a year
+claim: >
+  The deprecation pages of OpenAI, Anthropic and Google, read in January 2031, list at least 20 distinct model
+  IDs whose deprecation notice is dated between 2030-01-01 and 2030-12-31.
+horizon: 2030
+resolution_date: 2030-12-31
+created: 2026-12-11
+probability: 75
+probability_basis: >
+  Reference class: yearly counts of deprecation notices across the same three vendor pages, from
+  data/model-lifetimes.csv (112 rows, pages read 2026-11-28). Base rate: 7 notices dated in 2024 (all Anthropic),
+  25 in 2025 (Google 17, Anthropic 8) and 66 in 2026 up to 2026-11-28 (OpenAI 34, Google 25, Anthropic 7). 2 of 3
+  years clear 20. The 2024 count is undercounted rather than a low year: the CSV holds no OpenAI or Google notice
+  dated 2024, and the method records only what the pages still list (older retirements a page no longer lists are
+  not in the data). So 2024 counts for little, but it is a reason for less confidence: start at 90. OpenAI alone
+  cleared 20 in 2026, so the claim survives one page disappearing. Adjustments: -5 because the 2025 count sits
+  close to 20; -10 because vendors could move to long-lived aliases and retire fewer IDs over four years.
+  Recommended 75.
+assumptions:
+  - id: A1
+    statement: >
+      At least two of the three vendors keep a public deprecation page that dates each notice. Shared with
+      P2030-005, which reads the same pages.
+    watch: The three deprecation pages cited below.
+  - id: A2
+    statement: Vendors keep releasing new model versions at least once a year, so old ones keep being retired.
+    watch: Vendor release notes and the released column of data/model-lifetimes.csv.
+checkpoint_date: 2028-06-30
+checkpoint_signal: >
+  Read on the checkpoint date with the Model lifetimes method, the three pages list at least 20 model IDs with
+  a notice dated in 2027. Fewer than 10 lowers the probability by at least 20 points.
+resolution_criteria: >
+  Between 2031-01-01 and 2031-01-31, apply the method on the Model lifetimes page of this site to the OpenAI,
+  Anthropic and Google deprecation pages (Google notice dates come from its release notes, as in the method).
+  Count distinct model IDs, one per row as that page defines a row, with a notice dated 2030-01-01 to
+  2030-12-31. True if the count is 20 or more. A vendor without a page counts zero.
+resolution_source: >
+  https://developers.openai.com/api/docs/deprecations, https://platform.claude.com/docs/en/about-claude/model-deprecations
+  and https://aistudio.google.com/docs/deprecations, counted with the method in data/model-lifetimes.csv
+status: open
+sources:
+  - title: Deprecations, OpenAI API documentation
+    url: https://developers.openai.com/api/docs/deprecations
+    accessed: 2026-12-11
+  - title: Model deprecations, Claude Platform Docs
+    url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+    accessed: 2026-12-11
+  - title: Gemini deprecations, Gemini API documentation
+    url: https://aistudio.google.com/docs/deprecations
+    accessed: 2026-12-11
+  - title: data/model-lifetimes.csv, horizon-arch
+    url: https://github.com/ibrahimkarakira/horizon-arch/blob/main/data/model-lifetimes.csv
+    accessed: 2026-12-11
+tags: [model-lifetimes, deprecations]

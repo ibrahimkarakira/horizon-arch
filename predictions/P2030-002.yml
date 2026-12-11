@@ -1,0 +1,45 @@
+id: P2030-002
+title: The Model Context Protocol still ships a new revision in 2030
+claim: >
+  The Model Context Protocol specification site lists at least one specification revision whose version
+  identifier is a date between 2030-01-01 and 2030-12-31, marked Current or Final.
+horizon: 2030
+resolution_date: 2030-12-31
+created: 2026-12-11
+probability: 60
+probability_basis: >
+  Reference class: the MCP specification's own revision history. Base rate: five dated revisions in 20 months
+  (2024-11-05, 2025-03-26, 2025-06-18, 2025-11-25, 2026-07-28), at least one in each calendar year 2024 to 2026,
+  so 3 of 3 years (start at 85, not 100, because three years is a short record). Adjustments: -15 because the gaps
+  grow (141, 84, 160 and 245 days) and a version date changes only for backwards-incompatible changes,
+  so a settled protocol can go a full year without one; -10 because a protocol this young can lose its
+  maintainers or be replaced in four years. Recommended 60.
+assumptions:
+  - id: A1
+    statement: MCP keeps its date-based versioning, where a new identifier marks a backwards-incompatible change.
+    watch: The Versioning page of the specification.
+  - id: A2
+    statement: The specification keeps active maintainers who publish revisions on modelcontextprotocol.io.
+    watch: The specification changelog and the modelcontextprotocol GitHub organisation.
+checkpoint_date: 2028-06-30
+checkpoint_signal: >
+  At least one revision dated after 2026-07-28 is marked Current or Final by the checkpoint. None lowers the
+  probability by at least 20 points.
+resolution_criteria: >
+  On or after 2031-01-01, read the Versioning page and the specification index on modelcontextprotocol.io. True
+  if any revision identifier dated 2030-01-01 to 2030-12-31 is marked Current or Final; Draft does not count. If
+  the site is gone, use the specification directory of the modelcontextprotocol GitHub repository; if that is
+  gone too, resolve false.
+resolution_source: https://modelcontextprotocol.io/specification/versioning
+status: open
+sources:
+  - title: Versioning, Model Context Protocol specification
+    url: https://modelcontextprotocol.io/specification/versioning
+    accessed: 2026-12-11
+  - title: Key changes in revision 2026-07-28, Model Context Protocol specification
+    url: https://modelcontextprotocol.io/specification/2026-07-28/changelog
+    accessed: 2026-12-11
+  - title: Model Context Protocol documentation index (lists every revision)
+    url: https://modelcontextprotocol.io/llms.txt
+    accessed: 2026-12-11
+tags: [interoperability, mcp]

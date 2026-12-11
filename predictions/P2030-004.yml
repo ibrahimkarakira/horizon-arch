@@ -1,0 +1,45 @@
+id: P2030-004
+title: OpenAI's cheapest listed text model costs $0.05 or less per million input tokens
+claim: >
+  On 2030-12-31, the lowest Standard input price per 1M tokens among the text models in the Standard pricing
+  tables of OpenAI's API pricing page is $0.05 or less.
+horizon: 2030
+resolution_date: 2030-12-31
+created: 2026-12-11
+probability: 50
+probability_basis: >
+  Reference class: the price floor of OpenAI's cheapest listed text model, read from two dated public prices.
+  Base rate: $0.15 per 1M input tokens for gpt-4o-mini at its launch on 2024-07-18, and $0.10 for gpt-6-luna, the
+  lowest Standard input price on the pricing page on 2026-12-11: a third off in about 29 months. Projecting the
+  same rate over the 49 months to 2030-12-31 gives about $0.05, the threshold itself, so start at 50.
+  Adjustments: +5 because recent steps can be steep: gpt-6-luna at $0.10 costs half the $0.20 of gpt-5.4-nano,
+  which the page still lists and marks deprecated; -5 because the floor does not fall every generation:
+  gpt-5.4-nano's $0.20 is above gpt-4o-mini's $0.15 launch price. Net 0. Two dated floor prices make this low
+  confidence. Recommended 50.
+assumptions:
+  - id: A1
+    statement: OpenAI keeps publishing per-token Standard prices for text models on a public pricing page.
+    watch: The OpenAI API pricing page.
+  - id: A2
+    statement: OpenAI keeps offering a small, low-price text model next to its flagship models.
+    watch: The model list and Standard pricing tables on the OpenAI API pricing page.
+checkpoint_date: 2028-12-01
+checkpoint_signal: >
+  The lowest Standard input price on the page is $0.075 or less by the checkpoint. Still $0.10 or more lowers the
+  probability by at least 15 points.
+resolution_criteria: >
+  On 2030-12-31 or the first day after it that the page loads, read the Standard pricing tables of the OpenAI API
+  pricing page (or the archived copy for that day). Take the lowest short-context input price per 1M tokens
+  among models that take text input and return text; ignore Batch, Flex and other discounted tiers, cached input,
+  and audio, image and embedding models. True if that price is $0.05 or less. If OpenAI publishes no per-token
+  text prices, resolve ambiguous.
+resolution_source: https://developers.openai.com/api/docs/pricing
+status: open
+sources:
+  - title: Pricing, OpenAI API documentation
+    url: https://developers.openai.com/api/docs/pricing
+    accessed: 2026-12-11
+  - title: "GPT-4o mini: advancing cost-efficient intelligence, OpenAI"
+    url: https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/
+    accessed: 2026-12-11
+tags: [pricing, cost]
